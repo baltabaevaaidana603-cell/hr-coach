@@ -1,10 +1,9 @@
 import os
 import threading
 import asyncio
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import asyncio
 import logging
 import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
@@ -18,19 +17,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
-async def main() -> None:
-    settings = get_settings()
-    bot = Bot(token="8771249059:AAFC1TUIdgJK26MMv2au2R6jHzbjAq8wJCo")
-    dp = Dispatcher(storage=MemoryStorage())
-    dp["settings"] = settings
-    dp.include_router(start.router)
-    dp.include_router(interview.router)
-
-    logger.info("HR AI-Screener bot started (provider: %s)", settings.ai_provider)
-    await dp.start_polling(bot)
-
-
+# --- Код веб-сервера для Render ---
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -41,10 +28,23 @@ def run_health_server():
     port = int(os.getenv("PORT", 8080))
     server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
     server.serve_forever()
+# ----------------------------------
 
-async def main():
+async def main() -> None:
+    # 1. Запускаем веб-сервер для Render, чтобы бот работал 24/7
     threading.Thread(target=run_health_server, daemon=True).start()
-    print("Бот успешно запущен и слушает порт...")
+    logger.info("Фоновый веб-сервер для Render запущен...")
+
+    # 2. Ваша оригинальная логика инициализации бота
+    settings = get_settings()
+    bot = Bot(token="8771249059:AAFC1TUIdgJK26MMv2au2R6jHzbjAq8wJCo")
+    dp = Dispatcher(storage=MemoryStorage())
+    dp["settings"] = settings
+    dp.include_router(start.router)
+    dp.include_router(interview.router)
+
+    # 3. Запуск самого бота
+    logger.info("HR AI-Screener bot started (provider: %s)", settings.ai_provider)
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
