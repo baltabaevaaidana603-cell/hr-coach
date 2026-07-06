@@ -42,10 +42,7 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
 
     from openai import AsyncOpenAI
 
-   client = AsyncOpenAI(
-    api_key=settings.openai_api_key,
-    base_url="https://openrouter.ai"
-)
+    client = AsyncOpenAI(api_key=settings.openai_api_key)
     response = await client.chat.completions.create(
         model=settings.openai_model,
         messages=[
