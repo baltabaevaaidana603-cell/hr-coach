@@ -58,8 +58,12 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
         max_tokens=500,
     )
     
-    # Правильный синтаксис извлечения текста для современных библиотек
-    content = response.choices[0].message.content
+        # Если вернулся обычный текст (строка) — берем его, иначе распаковываем объект
+    if isinstance(response, str):
+        content = response
+    else:
+        content = response.choices[0].message.content
+
     if not content:
         raise RuntimeError("OpenAI returned an empty response.")
     return content.strip()
