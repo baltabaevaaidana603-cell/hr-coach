@@ -40,11 +40,12 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
     if not settings.openai_api_key:
         raise ValueError("OPENAI_API_KEY is not set.")
 
+    # Полный технический адрес для отправки HTTP-запросов
     url = "https://openrouter.ai"
     headers = {
         "Authorization": f"Bearer {settings.openai_api_key}",
         "Content-Type": "application/json"
-    )
+    }
     payload = {
         "model": settings.openai_model,
         "messages": [
@@ -65,7 +66,7 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
                 
                 result = await response.json()
                 
-                # Защита: проверяем структуру ответа OpenRouter
+                # Безопасное извлечение текста из ответа OpenRouter
                 if isinstance(result, dict) and "choices" in result:
                     content = result["choices"][0]["message"]["content"]
                 elif isinstance(result, str):
