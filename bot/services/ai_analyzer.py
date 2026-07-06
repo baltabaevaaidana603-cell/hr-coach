@@ -42,7 +42,12 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
 
     from openai import AsyncOpenAI
 
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
+    # Явно указываем мост для OpenRouter прямо при создании клиента
+    client = AsyncOpenAI(
+        api_key=settings.openai_api_key,
+        base_url="https://openrouter.ai"
+    )
+    
     response = await client.chat.completions.create(
         model=settings.openai_model,
         messages=[
@@ -52,7 +57,9 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
         temperature=0.7,
         max_tokens=500,
     )
-    content = response.choices.message.content
+    
+    # Правильный синтаксис извлечения текста для современных библиотек
+    content = response.choices[0].message.content
     if not content:
         raise RuntimeError("OpenAI returned an empty response.")
     return content.strip()
