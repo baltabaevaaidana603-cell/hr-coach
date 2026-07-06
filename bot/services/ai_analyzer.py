@@ -52,7 +52,7 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
         temperature=0.7,
         max_tokens=500,
     )
-    content = response.choices[0].message.content
+    content = response.choices.message.content
     if not content:
         raise RuntimeError("OpenAI returned an empty response.")
     return content.strip()
