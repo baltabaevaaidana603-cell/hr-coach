@@ -1,5 +1,5 @@
 import logging
-
+import aiohttp
 from bot.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -40,33 +40,43 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
     if not settings.openai_api_key:
         raise ValueError("OPENAI_API_KEY is not set.")
 
-    from openai import AsyncOpenAI
-
-    # Явно указываем мост для OpenRouter прямо при создании клиента
-    client = AsyncOpenAI(
-        api_key=settings.openai_api_key,
-        base_url="https://openrouter.ai"
+    url = "https://openrouter.ai"
+    headers = {
+        "Authorization": f"Bearer {settings.openai_api_key}",
+        "Content-Type": "application/json"
     )
-    
-    response = await client.chat.completions.create(
-        model=settings.openai_model,
-        messages=[
+    payload = {
+        "model": settings.openai_model,
+        "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
+            {"role": "user", "content": user_prompt}
         ],
-        temperature=0.7,
-        max_tokens=500,
-    )
-    
-        # Если вернулся обычный текст (строка) — берем его, иначе распаковываем объект
-    if isinstance(response, str):
-        content = response
-    else:
-        content = response.choices[0].message.content
+        "temperature": 0.7,
+        "max_tokens": 500
+    }
 
-    if not content:
-        raise RuntimeError("OpenAI returned an empty response.")
-    return content.strip()
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url, headers=headers, json=payload, timeout=30) as response:
+                if response.status != 200:
+                    error_text = await response.text()
+                    logger.error(f"OpenRouter error: {error_text}")
+                    raise RuntimeError(f"OpenRouter returned status {response.status}")
+                
+                result = await response.json()
+                
+                # Защита: проверяем структуру ответа OpenRouter
+                if isinstance(result, dict) and "choices" in result:
+                    content = result["choices"][0]["message"]["content"]
+                elif isinstance(result, str):
+                    content = result
+                else:
+                    content = str(result)
+                    
+                return content.strip()
+    except Exception as e:
+        logger.error(f"HTTP request to OpenRouter failed: {e}")
+        raise
 
 
 async def _analyze_with_gemini(settings: Settings, user_prompt: str) -> str:
