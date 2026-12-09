@@ -40,21 +40,20 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
     if not settings.openai_api_key:
         raise ValueError("OPENAI_API_KEY is not set.")
 
-    # Полный технический адрес OpenRouter для отправки сообщений
-    url = "https://openrouter.ai/api/v1/chat/completions"
-    
+    url = "https://openrouter.ai"
+
     headers = {
         "Authorization": f"Bearer {settings.openai_api_key}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
     payload = {
         "model": settings.openai_model,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt}
+            {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.7,
-        "max_tokens": 500
+        "max_tokens": 1500,
     }
 
     try:
@@ -64,17 +63,19 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
                     error_text = await response.text()
                     logger.error(f"OpenRouter error: {error_text}")
                     raise RuntimeError(f"OpenRouter returned status {response.status}")
-                
+
                 result = await response.json()
-                
-                # Безопасная распаковка ответа
+
                 if isinstance(result, dict) and "choices" in result:
                     content = result["choices"][0]["message"]["content"]
                 elif isinstance(result, str):
                     content = result
                 else:
                     content = str(result)
-                    
+
+                if not content:
+                    raise RuntimeError("Model returned empty content.")
+
                 return content.strip()
     except Exception as e:
         logger.error(f"HTTP request to OpenRouter failed: {e}")
@@ -96,7 +97,4 @@ async def _analyze_with_gemini(settings: Settings, user_prompt: str) -> str:
     content = response.text
     if not content:
         raise RuntimeError("Gemini returned an empty response.")
-    if not content:
-    raise RuntimeError("Model returned empty content.")
-return content.strip()
-
+    return content.strip()
