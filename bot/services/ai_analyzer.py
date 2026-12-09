@@ -96,4 +96,7 @@ async def _analyze_with_gemini(settings: Settings, user_prompt: str) -> str:
     content = response.text
     if not content:
         raise RuntimeError("Gemini returned an empty response.")
-    return content.strip()
+    if not content:
+    raise RuntimeError("Model returned empty content.")
+return content.strip()
+
