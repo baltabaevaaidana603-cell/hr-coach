@@ -21,11 +21,8 @@ class Settings:
 def get_settings() -> Settings:
     bot_token = os.getenv("BOT_TOKEN", "")
     if not bot_token:
-        BOT_TOKEN = "8771249059:AAFC1TUIdgJK26MMv2au2R6jHzbjAq8wJCo"
+        raise ValueError("BOT_TOKEN environment variable is not set")
 
-    ai_provider = os.getenv("AI_PROVIDER", "openai").lower()
-    if ai_provider not in {"openai", "gemini"}:
-        raise ValueError("AI_PROVIDER must be 'openai' or 'gemini'.")
 
     return Settings(
         bot_token=bot_token,
