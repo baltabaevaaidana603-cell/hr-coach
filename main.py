@@ -35,13 +35,16 @@ async def main() -> None:
     threading.Thread(target=run_health_server, daemon=True).start()
     logger.info("Фоновый веб-сервер для Render запущен...")
 
+    #import os
+
     # 2. Ваша оригинальная логика инициализации бота
     settings = get_settings()
-    bot = Bot(token="8771249059:AAFC1TUIdgJK26MMv2au2R6jHzbjAq8wJCo")
+    bot = Bot(token=os.environ.get("BOT_TOKEN"))
     dp = Dispatcher(storage=MemoryStorage())
     dp["settings"] = settings
     dp.include_router(start.router)
     dp.include_router(interview.router)
+
 
     # 3. Запуск самого бота
     logger.info("HR AI-Screener bot started (provider: %s)", settings.ai_provider)
