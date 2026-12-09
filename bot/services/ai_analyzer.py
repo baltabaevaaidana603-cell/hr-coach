@@ -40,7 +40,7 @@ async def _analyze_with_openai(settings: Settings, user_prompt: str) -> str:
     if not settings.openai_api_key:
         raise ValueError("OPENAI_API_KEY is not set.")
 
-    url = "https://openrouter.ai"
+url = "https://openrouter.ai" + "/api/v1/chat/completions"
 
     headers = {
         "Authorization": f"Bearer {settings.openai_api_key}",
