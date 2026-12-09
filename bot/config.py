@@ -23,10 +23,9 @@ def get_settings() -> Settings:
     if not bot_token:
         raise ValueError("BOT_TOKEN environment variable is not set")
 
-
     return Settings(
         bot_token=bot_token,
-        ai_provider=ai_provider,
+        ai_provider=os.getenv("AI_PROVIDER", "gemini").lower(),
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
